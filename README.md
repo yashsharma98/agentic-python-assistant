@@ -2,17 +2,15 @@
 
 AI-powered Python learning, code generation, and analysis. A domain-specific multi-agent system built with LangGraph orchestration.
 
-### Live Link
----
+## Live Link
+https://agentic-python-assistant.onrender.com
 
 
-### Overview
----
+## Overview
 
 A domain-specific agentic AI assistant for Python developers. An LLM-powered classifier automatically routes queries to specialized agents - each optimized for a different task.
 
-### Agents
----
+## Agents
 
 | Agent | Handles |
 |-------|---------|
@@ -20,8 +18,7 @@ A domain-specific agentic AI assistant for Python developers. An LLM-powered cla
 | **CodeGen** | Code generation, scripts, feature implementation |
 | **Analyze** | Debugging, code review, optimization, refactoring |
 
-### Architecture
----
+## Architecture
 
 ```
 User Query
@@ -41,8 +38,7 @@ Agent Node  (Learn / CodeGen / Analyze)
 Answer (streamed via SSE)
 ```
 
-### Tech Stack
----
+## Tech Stack
 
 - **LangGraph** - multi-agent orchestration and state graph
 - **LangChain** - prompt templates and LLM chains
@@ -53,8 +49,7 @@ Answer (streamed via SSE)
 - **BeautifulSoup** - Python Docs scraping
 - **Jinja2 + HTMX** - frontend templating and streaming UI
 
-### Features
----
+## Features
 
 - **Auto routing** - single LLM call decides both intent and retrieval type
 - **Manual routing** - user can explicitly select an agent
@@ -62,8 +57,7 @@ Answer (streamed via SSE)
 - **Fallback routing** - falls back to Gemini if primary model fails
 - **Real-time streaming** - token-by-token response via Server-Sent Events (SSE)
 
-### Project Structure
----
+## Project Structure
 
 ```
 ├── main.py               # FastAPI app, routes, SSE stream endpoint
@@ -88,8 +82,7 @@ Answer (streamed via SSE)
     └── run_chain.py
 ```
 
-### Setup
----
+## Setup
 
 1. Clone the repository and install dependencies:
 
@@ -113,8 +106,8 @@ uvicorn main:app --reload
 
 4. Open `http://127.0.0.1:8000/` in your browser.
 
-### Environment Variables
----
+## Environment Variables
+
 | Variable | Description |
 |----------|-------------|
 | `OLLAMA_API_KEY` | Ollama Cloud API key for `gpt-oss:120b` & `gpt-oss:20b` |
