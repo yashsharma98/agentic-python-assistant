@@ -1,0 +1,275 @@
+
+<!doctype html>
+<html lang="en" data-theme="lofi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Python Dev Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5.5.20/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+
+    <link rel="stylesheet" href="/static/index.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://unpkg.com/htmx-ext-sse@2.2.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  </head>
+
+  <body class="min-h-screen font-sans antialiased">
+    <div class="max-w-3xl mx-auto px-4 pt-24 pb-12">
+      <div class="mb-7 text-center flex flex-col items-center">
+        <h1
+          class="text-2xl font-medium tracking-tight text-black flex items-center justify-center gap-2"
+        >
+          Multi-Agent Python Dev Assistant
+        </h1>
+        <p class="text-gray-500 text-[14px] mt-2">
+          Learn, Code, & Analyze
+        </p>
+      </div>
+
+      <form id="chat-form" class="w-full">
+        <textarea
+          name="query"
+          class="textarea-autogrow bg-transparent border border-gray-300 rounded-3xl p-4 text-md focus:outline-none focus:border-gray-500 transition-colors placeholder-gray-400"
+          placeholder="Ask anything about Python..."
+          required>{{ query }}</textarea>
+
+
+        <div class="mt-3 flex items-center justify-between">
+          <!-- <select name="routing_mode" class="select appearance-none text-gray-600 text-[13.5px] bg-white border border-gray-300 rounded-lg p-2 pr-4 focus:outline-none focus:border-black w-40">
+            
+            <option value="auto" {% if routing_mode == "auto" or not routing_mode %} selected {% endif %}>
+              Auto
+            </option>
+
+            <option value="learn" {% if routing_mode == "learn" %} selected {% endif %}>
+              Learn
+            </option>
+
+            <option value="codegen" {% if routing_mode == "codegen" %} selected {% endif %}>
+              Code Generation
+            </option>
+
+            <option value="analyze" {% if routing_mode == "analyze" %} selected {% endif %}>
+              Analyze
+            </option>
+          </select> -->
+
+    
+    <!-- Hidden Input to store the form data for startStream() -->
+<input type="hidden" name="routing_mode" id="routing_mode_input" value="{{ routing_mode or 'auto' }}">
+
+<div class="dropdown dropdown-bottom w-40 text-[13.5px] text-gray-600">
+  
+  <!-- Trigger Button (Matches your DaisyUI snippet) -->
+  <div tabindex="0" role="button" class="flex items-center justify-between bg-white border border-gray-300 rounded-full text-[13.5px] p-2 py-2.3 pl-3 pr-3 focus:outline-none focus:border-black cursor-pointer select-none">
+    <span id="dropdown-label">
+      {% if routing_mode == "learn" %} Learn
+      {% elif routing_mode == "codegen" %} Code Generation
+      {% elif routing_mode == "analyze" %} Analyze
+      {% else %} Auto
+      {% endif %}
+    </span>
+    <svg class="w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+    </svg>
+  </div>
+
+  <!-- Content Menu (Matches your exact z-1, p-2, shadow, and rounded classes layout) -->
+  <ul tabindex="0" class="dropdown-content menu bg-white border border-gray-300 rounded-xl text-[13px] z-1 w-full p-1 shadow-md mt-1">
+    <li>
+      <button type="button" onclick="selectOption('auto', 'Auto', this)" 
+              class="dropdown-item rounded-lg text-left px-2 py-1.5 text-gray-600 hover:bg-gray-100 {% if routing_mode == 'auto' or not routing_mode %}active !bg-gray-200 text-black font-semibold{% endif %}">
+        Auto
+      </button>
+    </li>
+    <li>
+      <button type="button" onclick="selectOption('learn', 'Learn', this)" 
+              class="dropdown-item rounded-lg text-left px-2 py-1.5 text-gray-600 hover:bg-gray-100 {% if routing_mode == 'learn' %}active !bg-gray-200 text-black font-semibold{% endif %}">
+        Learn
+      </button>
+    </li>
+    <li>
+      <button type="button" onclick="selectOption('codegen', 'Code Generation', this)" 
+              class="dropdown-item rounded-lg text-left px-2 py-1.5 text-gray-600 hover:bg-gray-100 {% if routing_mode == 'codegen' %}active !bg-gray-200 text-black font-semibold{% endif %}">
+        Code Generation
+      </button>
+    </li>
+    <li>
+      <button type="button" onclick="selectOption('analyze', 'Analyze', this)" 
+              class="dropdown-item rounded-lg text-left px-2 py-1.5 text-gray-600 hover:bg-gray-100 {% if routing_mode == 'analyze' %}active !bg-gray-200 text-black font-semibold{% endif %}">
+        Analyze
+      </button>
+    </li>
+  </ul>
+</div>
+
+          <button
+            type="button" onclick="startStream()"
+            class="bg-black text-white hover:bg-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black transition-all rounded-full px-8 py-2 text-[13.5px] font-medium flex items-center gap-2 h-10 cursor-pointer">
+            Ask
+          </button>
+        </div>
+      </form>
+
+      <div id="loading-skeleton" class="hidden mt-5 pt-4">
+        <span class="loading loading-dots loading-sm text-gray-300 mr-2"></span>
+        <!-- <span class="skeleton skeleton-text">Getting answer...</span> -->
+        <div class="flex w-full flex-col gap-4 mt-4">
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-full"></div>
+        </div>
+      </div>
+
+      <div class="mt-5 animate-fade-in pt-4">
+        <div id="answer" class="prose prose-md max-w-none text-gray-800"></div>
+      </div>
+    </div>
+
+    <!-- <script>
+      let currentSource = null;
+      let fullText = "";
+
+      function resetButton(btn) {
+          btn.disabled = false;
+          btn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+
+      function startStream() {
+          const query = document.querySelector('[name="query"]').value.trim();
+          if (!query) return;
+
+          const routing  = document.querySelector('[name="routing_mode"]').value;
+          const answer   = document.getElementById("answer");
+          const skeleton = document.getElementById("loading-skeleton");
+          const askBtn   = document.querySelector('button[onclick="startStream()"]');
+
+          // Reset state for every new request
+          fullText = "";
+          answer.innerHTML = "";
+          skeleton.classList.remove("hidden");
+          askBtn.disabled = true;
+          askBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+          // Close any previous connection before opening a new one
+          if (currentSource) {
+              currentSource.close();
+              currentSource = null;
+          }
+
+          currentSource = new EventSource(
+              `/stream?query=${encodeURIComponent(query)}&routing_mode=${routing}`
+          );
+
+          currentSource.onmessage = function(event) {
+              // Hide skeleton on first real chunk
+              if (!skeleton.classList.contains("hidden")) {
+                  skeleton.classList.add("hidden");
+              }
+
+              if (event.data === "[DONE]") {
+                  currentSource.close();
+                  currentSource = null;
+                  resetButton(askBtn);
+                  return;
+              }
+
+              fullText += JSON.parse(event.data);
+              answer.innerHTML = marked.parse(fullText);
+          };
+
+          // onerror handles actual network/server errors only
+          currentSource.onerror = function() {
+              skeleton.classList.add("hidden");
+              currentSource.close();
+              currentSource = null;
+              resetButton(askBtn);
+          };
+      }
+    </script> -->
+
+<script>
+  let currentSource = null;
+  let fullText = "";
+
+  // Dynamic choice highlight function
+  function selectOption(value, label, targetBtn) {
+      // 1. Update form value and display text state
+      document.getElementById('routing_mode_input').value = value;
+      document.getElementById('dropdown-label').innerText = label;
+      
+      // 2. Clear DaisyUI 'active' and custom styling arrays from all options
+      document.querySelectorAll('.dropdown-item').forEach(btn => {
+          btn.classList.remove('active', '!bg-gray-200', 'text-black', 'font-semibold');
+      });
+
+      // 3. Apply the updated bg-gray-200 active parameters to the clicked node
+      // Note: !bg-gray-200 overrides DaisyUI's internal color priority system
+      targetBtn.classList.add('active', '!bg-gray-200', 'text-black', 'font-semibold');
+
+      // 4. Force dropdown closure modal dismissal state
+      document.activeElement.blur();
+  }
+
+  function resetButton(btn) {
+      btn.disabled = false;
+      btn.classList.remove("opacity-50", "cursor-not-allowed");
+  }
+
+  function startStream() {
+      const query = document.querySelector('[name="query"]').value.trim();
+      if (!query) return;
+
+      const routing  = document.querySelector('[name="routing_mode"]').value;
+      const answer   = document.getElementById("answer");
+      const skeleton = document.getElementById("loading-skeleton");
+      const askBtn   = document.querySelector('button[onclick="startStream()"]');
+
+      fullText = "";
+      answer.innerHTML = "";
+      skeleton.classList.remove("hidden");
+      askBtn.disabled = true;
+      askBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+      if (currentSource) {
+          currentSource.close();
+          currentSource = null;
+      }
+
+      currentSource = new EventSource(
+          `/stream?query=${encodeURIComponent(query)}&routing_mode=${routing}`
+      );
+
+      currentSource.onmessage = function(event) {
+          if (!skeleton.classList.contains("hidden")) {
+              skeleton.classList.add("hidden");
+          }
+
+          if (event.data === "[DONE]") {
+              currentSource.close();
+              currentSource = null;
+              resetButton(askBtn);
+              return;
+          }
+
+          fullText += JSON.parse(event.data);
+          answer.innerHTML = marked.parse(fullText);
+      };
+
+      currentSource.onerror = function() {
+          skeleton.classList.add("hidden");
+          currentSource.close();
+          currentSource = null;
+          resetButton(askBtn);
+      };
+  }
+</script>
+  </body>
+</html>
